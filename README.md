@@ -1,5 +1,40 @@
 # Ulysse
 
+## Offline summaries for modern Sirene stocks
+
+This fork of [Etalab's Ulysse project](https://github.com/etalab/sirene) adds
+`summarize-stock` for current [INSEE StockEtablissement files](https://www.data.gouv.fr/datasets/base-sirene-des-entreprises-et-de-leurs-etablissements-siren-siret).
+It reads UTF-8 CSV files and ZIP archives containing one CSV.
+The new command runs with Python 3.8+ and the standard library.
+
+From the repository directory, try a synthetic sample for Thonon-les-Bains and Évian-les-Bains:
+
+```sh
+python -m ulysse summarize-stock examples/stock-fictif.csv --commune 74281 --commune 74119 --by-activity
+```
+
+For a territory-wide JSON report from a local stock:
+
+```sh
+python -m ulysse summarize-stock StockEtablissement.zip --department 74 --by-activity --format json > haute-savoie.json
+```
+
+Use either repeatable `--commune` or repeatable `--department` flags.
+Use INSEE codes instead of postal codes. Corsican codes such as `2A` and
+overseas department codes such as `971` are supported.
+
+The summary counts establishments marked for full dissemination (`O`)
+with status active (`A`) or closed (`F`). `--by-activity` groups by
+commune, activity code and nomenclature so codes based on different NAF
+versions stay distinct. Missing activity fields appear blank. The report
+contains geographic and activity codes and counts. In a partial input, those
+counts describe the supplied rows only. For a comparison of two snapshots,
+see [Sirene Delta](https://github.com/reflay-stack/sirene-delta).
+
+Run the offline regression tests with `python -m unittest discover -s tests -v`.
+
+The original 2016 workflow is documented below.
+
 ## Vision
 
 The aim of that project is to ease and speed up the kick off when the

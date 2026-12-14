@@ -1,14 +1,20 @@
+import sys
 from argparse import ArgumentParser
 
 from .constants import (
     DEFAULT_COLUMNS, DEFAULT_EXCLUDED_COLUMNS, DEFAULT_UPDATE_COLUMNS,
     ALL_COLUMNS, ALL_UPDATE_COLUMNS
 )
-from .loaders import load_stock, load_updates
-from .server import app
 
 if __name__ == '__main__':
-    parser = ArgumentParser(prog='ulysse')
+    if sys.argv[1:2] == ['summarize-stock']:
+        from .stock import main
+        raise SystemExit(main(sys.argv[2:]))
+
+    parser = ArgumentParser(
+        prog='ulysse',
+        epilog='For modern Sirene stocks, run: python -m ulysse summarize-stock --help',
+    )
     parser.add_argument(
         '--lines', dest='lines', type=int, default=1000,
         help='number of lines you want to process (default=1000)')
@@ -46,7 +52,8 @@ if __name__ == '__main__':
     columns = ALL_COLUMNS if args.all else args.columns
     update_columns = ALL_UPDATE_COLUMNS if args.all else args.update_columns
 
-    if args.command.startswith('load'):
+    if args.command in ('load_stock', 'load_updates'):
+        from .loaders import load_stock, load_updates
         indexed_columns = [
             column_name for column_name in columns
             if not any(column_name.endswith(suffix)
@@ -59,5 +66,6 @@ if __name__ == '__main__':
             load_updates(args.folder, update_columns=update_columns,
                          columns=columns, indexed_columns=indexed_columns)
     elif args.command == 'serve':
+        from .server import app
         app.config.columns = columns  # TODO: is that The Right Way©?
         app.run(host='0.0.0.0', port=8000, debug=args.debug)
